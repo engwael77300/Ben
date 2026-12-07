@@ -71,6 +71,9 @@ export interface SaleInvoice {
   subtotal: number;
   /** الخصم المسموح به */
   discount: number;
+  /** رسوم أخرى / نقل */
+  extraCharges?: number;
+  exchangeRateUsed?: number;
   total: number;
   paidAmount: number;
   remainingAmount: number;
@@ -105,6 +108,9 @@ export interface PurchaseInvoice {
   subtotal?: number;
   /** الخصم المكتسب */
   discount?: number;
+  /** رسوم أخرى / نقل */
+  extraCharges?: number;
+  exchangeRateUsed?: number;
   total: number;
   paidAmount: number;
   remainingAmount: number;

@@ -16,6 +16,8 @@ import { ROLE_LABELS } from '../data/seedData';
 import { testFirebaseConnection } from '../services/firebaseSync';
 import { exportJsonBackup } from '../utils/exportShare';
 import { SqliteImporterView } from './SqliteImporterView';
+import { PWAInstallButton } from './PWAInstallButton';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 
 const PERMISSION_LABELS: Array<{ key: keyof PermissionSet; label: string; desc: string }> = [
   {
@@ -83,6 +85,7 @@ export function SettingsAndRbacView() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [fbDraft, setFbDraft] = useState(state.settings.firebase);
+  const { isInstalled, isInstallable, isIOS } = usePWAInstall();
 
   const handleRoleClick = (targetRole: RoleId) => {
     if (targetRole === state.settings.activeRole) return;
@@ -494,6 +497,31 @@ export function SettingsAndRbacView() {
 
           {/* SQLite Smart Importer */}
           <SqliteImporterView />
+
+          {/* PWA Mobile App Installation */}
+          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-100">
+                تطبيق الهاتف والعمل دون إنترنت (PWA)
+              </h3>
+              <p className="text-xs text-slate-500">
+                {isInstalled
+                  ? 'التطبيق مثبّت ويعمل بوضع ملء الشاشة المستقل (Standalone) مع دعم كامل للعمل بدون إنترنت.'
+                  : isInstallable || isIOS
+                    ? 'يمكنك تثبيت «بلاستيك بن سعيد» على الشاشة الرئيسية لهاتفك ليفتح فوراً بملء الشاشة حتى عند انقطاع الإنترنت.'
+                    : 'يتم تخزين ملفات النظام والبيانات محلياً (Service Worker + IndexedDB) لضمان فتح التطبيق فوراً دون إنترنت.'}
+              </p>
+            </div>
+            <div className="shrink-0">
+              {isInstalled ? (
+                <span className="inline-flex items-center px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-xs font-extrabold border border-emerald-200 dark:border-emerald-900">
+                  مثبّت على الجهاز
+                </span>
+              ) : (
+                <PWAInstallButton variant="card" />
+              )}
+            </div>
+          </section>
 
           {/* Backup & Sample Data Controls */}
           <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">

@@ -17,7 +17,17 @@ const CATEGORIES: ProductCategory[] = [
 
 const UNITS: ProductUnit[] = ['حبة', 'باكت', 'بندل', 'شدة', 'كيس', 'كرتون', 'ربطة', 'كيلو'];
 
-export function InventoryView() {
+interface InventoryViewProps {
+  initialOnlyLowStock?: boolean;
+  initialOpenAdd?: boolean;
+  intentKey?: number;
+}
+
+export function InventoryView({
+  initialOnlyLowStock = false,
+  initialOpenAdd = false,
+  intentKey = 0,
+}: InventoryViewProps = {}) {
   const { state, activePermissions, addProduct, updateProduct, deleteProduct, notify } = useStore();
   const branch = state.settings.activeBranch;
   const currency = 'YER';
@@ -32,10 +42,21 @@ export function InventoryView() {
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | ProductCategory>('all');
-  const [onlyLowStock, setOnlyLowStock] = useState(false);
+  const [onlyLowStock, setOnlyLowStock] = useState(initialOnlyLowStock);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+
+  React.useEffect(() => {
+    setOnlyLowStock(initialOnlyLowStock);
+  }, [initialOnlyLowStock, intentKey]);
+
+  React.useEffect(() => {
+    if (initialOpenAdd && activePermissions.manageInventoryAndPurchases) {
+      setEditingProduct(null);
+      setModalOpen(true);
+    }
+  }, [activePermissions.manageInventoryAndPurchases, initialOpenAdd, intentKey]);
 
   const [form, setForm] = useState({
     name: '',

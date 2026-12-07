@@ -21,7 +21,15 @@ const EXPENSE_CATEGORIES: ExpenseCategory[] = [
   'نثريات وصيانة',
 ];
 
-export function CashboxExpensesView() {
+interface CashboxExpensesViewProps {
+  initialOpenExpense?: boolean;
+  intentKey?: number;
+}
+
+export function CashboxExpensesView({
+  initialOpenExpense = false,
+  intentKey = 0,
+}: CashboxExpensesViewProps = {}) {
   const { state, activePermissions, addExpense, deleteExpense, notify } = useStore();
   const branch = state.settings.activeBranch;
 
@@ -31,6 +39,12 @@ export function CashboxExpensesView() {
   const [dateFilterEnabled, setDateFilterEnabled] = useState(false);
   const [currencyFilter, setCurrencyFilter] = useState<'ALL' | CurrencyCode>('ALL');
   const [expenseModalOpen, setExpenseModalOpen] = useState(false);
+
+  React.useEffect(() => {
+    if (initialOpenExpense && activePermissions.viewCashBox) {
+      setExpenseModalOpen(true);
+    }
+  }, [activePermissions.viewCashBox, initialOpenExpense, intentKey]);
 
   const [expForm, setExpForm] = useState({
     branchId: resolveEditableBranch(branch) as BranchId,

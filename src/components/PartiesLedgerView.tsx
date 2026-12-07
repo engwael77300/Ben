@@ -29,7 +29,17 @@ import {
 } from '../utils/exportShare';
 import { OFFICIAL_STORE_INFO, PbsHexCubeLogo } from './BrandLogo';
 
-export function PartiesLedgerView() {
+interface PartiesLedgerViewProps {
+  initialPartyType?: PartyType;
+  initialOpenVoucher?: 'receipt' | 'payment' | null;
+  intentKey?: number;
+}
+
+export function PartiesLedgerView({
+  initialPartyType = 'customer',
+  initialOpenVoucher = null,
+  intentKey = 0,
+}: PartiesLedgerViewProps = {}) {
   const {
     state,
     activePermissions,
@@ -41,7 +51,7 @@ export function PartiesLedgerView() {
   const branch = state.settings.activeBranch;
   const defaultRate = state.settings.defaultExchangeRate || 535;
 
-  const [partyType, setPartyType] = useState<PartyType>('customer');
+  const [partyType, setPartyType] = useState<PartyType>(initialPartyType);
   const [search, setSearch] = useState('');
   const [partyModalOpen, setPartyModalOpen] = useState(false);
   const [editingParty, setEditingParty] = useState<Party | null>(null);
@@ -70,6 +80,32 @@ export function PartiesLedgerView() {
     note: '',
     branchId: resolveEditableBranch(branch) as BranchId,
   });
+
+  React.useEffect(() => {
+    setPartyType(initialPartyType);
+  }, [initialPartyType, intentKey]);
+
+  React.useEffect(() => {
+    if (!initialOpenVoucher) return;
+    const targetPartyType: PartyType = initialOpenVoucher === 'receipt' ? 'customer' : 'supplier';
+    setPartyType(targetPartyType);
+    const candidate =
+      state.parties.find((p) => p.type === targetPartyType && (branch === 'all' || p.branchId === branch)) ||
+      state.parties.find((p) => p.type === targetPartyType) ||
+      null;
+    if (candidate) {
+      setVoucherParty(candidate);
+      setVoucherForm({
+        currency: 'YER',
+        targetAccountCurrency: 'YER',
+        exchangeRate: String(defaultRate),
+        amount: '',
+        discountAmount: '0',
+        note: '',
+        branchId: resolveEditableBranch(branch),
+      });
+    }
+  }, [initialOpenVoucher, intentKey]);
 
   const filteredParties = useMemo(() => {
     const q = search.trim().toLowerCase();

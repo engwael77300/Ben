@@ -723,7 +723,17 @@ export function QuickPosView() {
   );
 }
 
-export function InvoicesAndPurchasesView() {
+interface InvoicesAndPurchasesViewProps {
+  initialTab?: 'sales' | 'purchases';
+  intentKey?: number;
+  onNewInvoice?: (mode: 'sale' | 'purchase') => void;
+}
+
+export function InvoicesAndPurchasesView({
+  initialTab = 'sales',
+  intentKey = 0,
+  onNewInvoice,
+}: InvoicesAndPurchasesViewProps = {}) {
   const {
     state,
     activePermissions,
@@ -735,9 +745,13 @@ export function InvoicesAndPurchasesView() {
   const branch = state.settings.activeBranch;
   const defaultRate = state.settings.defaultExchangeRate || 535;
 
-  const [tab, setTab] = useState<'sales' | 'purchases'>('sales');
+  const [tab, setTab] = useState<'sales' | 'purchases'>(initialTab);
   const [selectedInvoice, setSelectedInvoice] = useState<SaleInvoice | null>(null);
   const [purchaseModalOpen, setPurchaseModalOpen] = useState(false);
+
+  React.useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab, intentKey]);
 
   // Purchase form state
   const [purBranch, setPurBranch] = useState<BranchId>(() => resolveEditableBranch(branch));
@@ -908,19 +922,35 @@ export function InvoicesAndPurchasesView() {
 
         <div className="flex items-center gap-2">
           {tab === 'sales' ? (
-            <button
-              type="button"
-              onClick={handleExportSalesCsv}
-              className="min-h-[44px] flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm font-semibold whitespace-nowrap"
-            >
-              <Download className="w-4 h-4" />
-              <span>تصدير Excel</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleExportSalesCsv}
+                className="min-h-[44px] flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm font-semibold whitespace-nowrap"
+              >
+                <Download className="w-4 h-4" />
+                <span>تصدير Excel</span>
+              </button>
+              {onNewInvoice && (
+                <button
+                  type="button"
+                  onClick={() => onNewInvoice('sale')}
+                  className="min-h-[44px] flex items-center gap-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 text-sm font-bold whitespace-nowrap"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>فاتورة بيع جديدة</span>
+                </button>
+              )}
+            </>
           ) : (
             activePermissions.manageInventoryAndPurchases && (
               <button
                 type="button"
                 onClick={() => {
+                  if (onNewInvoice) {
+                    onNewInvoice('purchase');
+                    return;
+                  }
                   setPurBranch(resolveEditableBranch(branch));
                   setPurchaseModalOpen(true);
                 }}

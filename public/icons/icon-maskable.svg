@@ -1,0 +1,59 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="pbsMaskGlow" cx="50%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#0D9488" stop-opacity="0.30" />
+      <stop offset="75%" stop-color="#0F172A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="topFaceMask" x1="256" y1="132" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed solid dark background for Android adaptive maskable safe zone -->
+  <rect width="512" height="512" fill="#0F172A" />
+  <rect width="512" height="512" fill="url(#pbsMaskGlow)" />
+
+  <!-- Centered inside 80% safe zone (approx 16% margin all around) -->
+  <g transform="translate(256, 256) scale(0.72) translate(-256, -256)">
+    <polygon
+      points="256,64 422,160 422,352 256,448 90,352 90,160"
+      fill="#0F766E"
+      stroke="#14B8A6"
+      stroke-width="11"
+      stroke-linejoin="round"
+    />
+    <polygon
+      points="256,88 398,170 256,252 114,170"
+      fill="url(#topFaceMask)"
+    />
+    <polygon
+      points="256,252 398,170 398,334 256,418"
+      fill="#115E59"
+    />
+    <polygon
+      points="256,252 114,170 114,334 256,418"
+      fill="#0F766E"
+    />
+    <path
+      d="M256 88 L398 170 L398 334 L256 418 L114 334 L114 170 Z M114 170 L256 252 L398 170 M256 252 L256 418"
+      stroke="#CCFBF1"
+      stroke-width="9"
+      stroke-linejoin="round"
+    />
+    <text
+      x="256"
+      y="194"
+      text-anchor="middle"
+      fill="#FFFFFF"
+      font-size="68"
+      font-weight="800"
+      font-family="'Noto Sans', 'DejaVu Sans', sans-serif"
+      letter-spacing="4"
+    >
+      PBS
+    </text>
+    <path d="M146 232 L222 276 M146 274 L222 318" stroke="#99F6E4" stroke-width="10" stroke-linecap="round" />
+    <path d="M366 232 L290 276 M366 274 L290 318" stroke="#5EEAD4" stroke-width="10" stroke-linecap="round" />
+  </g>
+</svg>
